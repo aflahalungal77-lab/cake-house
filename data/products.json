@@ -65,6 +65,17 @@
       "popular": false,
       "premium": false,
       "active": true
+    },
+    {
+      "id": "black-forest-cake",
+      "name": "Black forest cake",
+      "category": "Chocolate",
+      "price": 850,
+      "image": "https://res.cloudinary.com/wxse4wzi/image/upload/v1796551436/the-cake-house/products/blznbuedysistgvnme89.webp",
+      "description": "Yummy black forest cake soft and crunchy cherries with strawberry flavour",
+      "popular": true,
+      "premium": true,
+      "active": true
     }
   ]
 }
