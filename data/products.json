@@ -1,0 +1,70 @@
+{
+  "products": [
+    {
+      "id": "chocolate-truffle",
+      "name": "Chocolate Truffle Cake",
+      "category": "Chocolate",
+      "description": "Rich chocolate sponge layered with smooth truffle ganache.",
+      "price": 650,
+      "image": "https://images.unsplash.com/photo-1578985545062-69928b1bedc7?auto=format&fit=crop&w=900&q=85",
+      "popular": true,
+      "premium": false,
+      "active": true
+    },
+    {
+      "id": "strawberry-cream",
+      "name": "Strawberry Cream Cake",
+      "category": "Fruit",
+      "description": "Soft vanilla sponge with fresh strawberry cream.",
+      "price": 720,
+      "image": "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=85",
+      "popular": true,
+      "premium": false,
+      "active": true
+    },
+    {
+      "id": "red-velvet",
+      "name": "Red Velvet Cake",
+      "category": "Signature",
+      "description": "A tender red velvet classic with silky cream cheese frosting.",
+      "price": 850,
+      "image": "https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=900&q=85",
+      "popular": true,
+      "premium": true,
+      "active": true
+    },
+    {
+      "id": "black-forest",
+      "name": "Black Forest Cake",
+      "category": "Chocolate",
+      "description": "Chocolate layers, whipped cream and cherry finish.",
+      "price": 700,
+      "image": "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=900&q=85",
+      "popular": true,
+      "premium": false,
+      "active": true
+    },
+    {
+      "id": "vanilla-bliss",
+      "name": "Vanilla Bliss Cake",
+      "category": "Classic",
+      "description": "Light vanilla sponge finished with delicate buttercream.",
+      "price": 600,
+      "image": "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=900&q=85",
+      "popular": false,
+      "premium": false,
+      "active": true
+    },
+    {
+      "id": "rose-gold",
+      "name": "Rose Gold Celebration",
+      "category": "Premium",
+      "description": "An elegant celebration cake with a signature finish.",
+      "price": 1450,
+      "image": "https://images.unsplash.com/photo-1535141192574-5d4897c12636?auto=format&fit=crop&w=900&q=85",
+      "popular": false,
+      "premium": true,
+      "active": true
+    }
+  ]
+}
