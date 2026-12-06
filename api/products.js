@@ -1,0 +1,10 @@
+const REPO = "aflahalungal77-lab/cake-house";
+const FILE_PATH = "data/products.json";
+const BRANCH = "main";
+function respond(res,status,data){res.status(status).setHeader("Content-Type","application/json");res.setHeader("Cache-Control","no-store");return res.end(JSON.stringify(data))}
+async function githubRequest(method,body){const headers={Authorization:"Bearer "+process.env.GITHUB_TOKEN,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};if(body)headers["Content-Type"]="application/json";const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+FILE_PATH,{method,headers,body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw new Error(data.message||"GitHub API request failed");return data}
+module.exports=async function handler(req,res){if(req.method==="GET"){try{const f=await githubRequest("GET");const raw=Buffer.from(f.content.replace(/\n/g,""),"base64").toString("utf8");return respond(res,200,JSON.parse(raw))}catch(e){return respond(res,502,{error:"Could not load product database",detail:e.message})}}
+if(req.method!=="PUT")return respond(res,405,{error:"Method not allowed"});
+if(!process.env.ADMIN_KEY||!process.env.GITHUB_TOKEN)return respond(res,503,{error:"Admin API is not configured. Add ADMIN_KEY and GITHUB_TOKEN in Vercel."});
+if(req.headers["x-admin-key"]!==process.env.ADMIN_KEY)return respond(res,401,{error:"Unauthorised"});
+try{const payload=req.body;if(!payload||!Array.isArray(payload.products))return respond(res,400,{error:"Invalid product data"});const current=await githubRequest("GET");const content=Buffer.from(JSON.stringify({products:payload.products},null,2)+"\n").toString("base64");const updated=await githubRequest("PUT",{message:"Update Cake House product catalogue",content,sha:current.sha,branch:BRANCH});return respond(res,200,{success:true,commit:updated.commit.sha})}catch(e){return respond(res,502,{error:"Could not save product database",detail:e.message})}};
