@@ -1,17 +1,6 @@
 {
   "products": [
     {
-      "id": "chocolate-truffle",
-      "name": "Chocolate Truffle Cake",
-      "category": "Chocolate",
-      "description": "Rich chocolate sponge layered with smooth truffle ganache.",
-      "price": 650,
-      "image": "https://images.unsplash.com/photo-1578985545062-69928b1bedc7?auto=format&fit=crop&w=900&q=85",
-      "popular": true,
-      "premium": false,
-      "active": true
-    },
-    {
       "id": "strawberry-cream",
       "name": "Strawberry Cream Cake",
       "category": "Fruit",
