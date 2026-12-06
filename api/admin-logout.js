@@ -1,0 +1,1 @@
+module.exports=async function handler(req,res){res.setHeader("Content-Type","application/json");res.setHeader("Set-Cookie","cake_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=0");res.status(200).end(JSON.stringify({success:true}))};
