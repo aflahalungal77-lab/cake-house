@@ -12,14 +12,25 @@ function sessionToken() {
     .digest("hex");
 }
 
+function readAdminCookie(req) {
+  // Vercel's Node request exposes cookies both in the raw header and,
+  // depending on the runtime adapter, through req.cookies.
+  const parsed = req.cookies && req.cookies.cake_admin;
+  if (typeof parsed === "string" && parsed) return parsed;
+
+  const header = req.headers && (req.headers.cookie || req.headers.Cookie);
+  if (typeof header !== "string") return "";
+  const item = header.split(";").map(v => v.trim())
+    .find(v => v.startsWith("cake_admin="));
+  if (!item) return "";
+  try { return decodeURIComponent(item.slice("cake_admin=".length)); }
+  catch (_) { return ""; }
+}
+
 function isAuthorized(req) {
   if (!process.env.ADMIN_KEY) return false;
-  const raw = (req.headers.cookie || "").split(";").map(v => v.trim())
-    .find(v => v.startsWith("cake_admin="));
-  if (!raw) return false;
-  let supplied = "";
-  try { supplied = decodeURIComponent(raw.slice("cake_admin=".length)); }
-  catch (_) { return false; }
+  const supplied = readAdminCookie(req);
+  if (!supplied) return false;
   return safeEqual(supplied, sessionToken());
 }
 
