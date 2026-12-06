@@ -1,4 +1,4 @@
-const { safeEqual, setSession } = require("./_admin-auth");
+const { safeEqual } = require("./_admin-auth");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "application/json");
@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).end(JSON.stringify({ error: "Method not allowed" }));
   }
   if (!process.env.ADMIN_KEY) {
-    return res.status(503).end(JSON.stringify({ error: "Admin login is not configured. Add ADMIN_KEY in Vercel Environment Variables for Production, then redeploy." }));
+    return res.status(503).end(JSON.stringify({ error: "Admin login is not configured. Add ADMIN_KEY in Vercel Production Environment Variables, then redeploy." }));
   }
 
   let body = req.body;
@@ -22,6 +22,5 @@ module.exports = async function handler(req, res) {
     return res.status(401).end(JSON.stringify({ error: "Incorrect admin key. Check the key and try again." }));
   }
 
-  setSession(res);
   return res.status(200).end(JSON.stringify({ success: true }));
 };
