@@ -54,6 +54,17 @@
       "popular": false,
       "premium": true,
       "active": true
+    },
+    {
+      "id": "birthday-cake",
+      "name": "Birthday Cake",
+      "category": "Signature",
+      "price": 680,
+      "image": "https://res.cloudinary.com/wxse4wzi/image/upload/v1796546921/the-cake-house/products/dxk77l7zbkkmweiwctyw.png",
+      "description": "Delicious Birthday cake",
+      "popular": false,
+      "premium": false,
+      "active": true
     }
   ]
 }
