@@ -8,13 +8,13 @@ function respond(res, status, data) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "GET" && req.method !== "POST") {
-    res.setHeader("Allow", "GET, POST");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
     return respond(res, 405, { error: "Method not allowed" });
   }
 
   if (!process.env.ADMIN_KEY || !isAuthorized(req)) {
-    return respond(res, 401, { error: "Please log in to the admin panel again." });
+    return respond(res, 401, { error: "Admin authorization failed. Please sign in again." });
   }
 
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
@@ -23,14 +23,15 @@ module.exports = async function handler(req, res) {
 
   if (!cloudName || !apiKey || !apiSecret) {
     return respond(res, 503, {
-      error: "Cloudinary signing is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in Vercel Production, then redeploy."
+      error: "Cloudinary is not fully configured. Check CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in Vercel Production."
     });
   }
 
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = "the-cake-house/products";
-  const toSign = "folder=" + folder + "&timestamp=" + timestamp;
-  const signature = crypto.createHash("sha1").update(toSign + apiSecret).digest("hex");
+  const signature = crypto.createHash("sha1")
+    .update("folder=" + folder + "&timestamp=" + timestamp + apiSecret)
+    .digest("hex");
 
   return respond(res, 200, { cloudName, apiKey, timestamp, signature, folder });
 };
