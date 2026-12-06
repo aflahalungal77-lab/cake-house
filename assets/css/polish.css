@@ -79,3 +79,6 @@
  .floating-note{bottom:35px;left:0}
 }
 @media(max-width:390px){.hero-visual{height:370px}}
+
+/* Compact star marker for popular cakes */
+.product-tag.product-popular{left:auto;right:13px;width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:50%;background:#fffdf0ed;color:#bd8292;font-size:17px;line-height:1;letter-spacing:0;box-shadow:0 3px 12px #57343a14}
