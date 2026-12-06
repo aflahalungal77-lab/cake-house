@@ -1,10 +1,80 @@
+const { isAuthorized } = require("./_admin-auth");
+
 const REPO = "aflahalungal77-lab/cake-house";
 const FILE_PATH = "data/products.json";
 const BRANCH = "main";
-function respond(res,status,data){res.status(status).setHeader("Content-Type","application/json");res.setHeader("Cache-Control","no-store");return res.end(JSON.stringify(data))}
-async function githubRequest(method,body){const headers={Authorization:"Bearer "+process.env.GITHUB_TOKEN,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};if(body)headers["Content-Type"]="application/json";const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+FILE_PATH,{method,headers,body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw new Error(data.message||"GitHub API request failed");return data}
-module.exports=async function handler(req,res){if(req.method==="GET"){try{const f=await githubRequest("GET");const raw=Buffer.from(f.content.replace(/\n/g,""),"base64").toString("utf8");return respond(res,200,JSON.parse(raw))}catch(e){return respond(res,502,{error:"Could not load product database",detail:e.message})}}
-if(req.method!=="PUT")return respond(res,405,{error:"Method not allowed"});
-if(!process.env.ADMIN_KEY||!process.env.GITHUB_TOKEN)return respond(res,503,{error:"Admin API is not configured. Add ADMIN_KEY and GITHUB_TOKEN in Vercel."});
-const cookie=(req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("cake_admin="));const session=cookie?decodeURIComponent(cookie.slice("cake_admin=".length)):"";if(session!==process.env.ADMIN_KEY)return respond(res,401,{error:"Unauthorised"});
-try{const payload=req.body;if(!payload||!Array.isArray(payload.products))return respond(res,400,{error:"Invalid product data"});const current=await githubRequest("GET");const content=Buffer.from(JSON.stringify({products:payload.products},null,2)+"\n").toString("base64");const updated=await githubRequest("PUT",{message:"Update Cake House product catalogue",content,sha:current.sha,branch:BRANCH});return respond(res,200,{success:true,commit:updated.commit.sha})}catch(e){return respond(res,502,{error:"Could not save product database",detail:e.message})}};
+
+function respond(res, status, data) {
+  res.status(status);
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "no-store");
+  return res.end(JSON.stringify(data));
+}
+
+async function githubRequest(method, body) {
+  if (!process.env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN is missing in Vercel Environment Variables.");
+  const headers = {
+    Authorization: "Bearer " + process.env.GITHUB_TOKEN,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  if (body) headers["Content-Type"] = "application/json";
+  const response = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + FILE_PATH, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const reason = data.message || "GitHub API request failed";
+    if (response.status === 401 || response.status === 403) {
+      throw new Error("GitHub token is invalid or lacks Contents read/write permission: " + reason);
+    }
+    throw new Error(reason);
+  }
+  return data;
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method === "GET") {
+    try {
+      const file = await githubRequest("GET");
+      const raw = Buffer.from(file.content.replace(/\\n/g, ""), "base64").toString("utf8");
+      return respond(res, 200, JSON.parse(raw));
+    } catch (error) {
+      return respond(res, 502, { error: "Could not load the cake menu. Check GITHUB_TOKEN and data/products.json.", detail: error.message });
+    }
+  }
+
+  if (req.method !== "PUT") {
+    res.setHeader("Allow", "GET, PUT");
+    return respond(res, 405, { error: "Method not allowed" });
+  }
+
+  if (!process.env.ADMIN_KEY || !process.env.GITHUB_TOKEN) {
+    return respond(res, 503, { error: "Admin API is not configured. Add ADMIN_KEY and GITHUB_TOKEN in Vercel Production Environment Variables, then redeploy." });
+  }
+  if (!isAuthorized(req)) return respond(res, 401, { error: "Your admin session expired. Please log in again." });
+
+  try {
+    let payload = req.body;
+    if (typeof payload === "string") {
+      try { payload = JSON.parse(payload); } catch (_) { payload = null; }
+    }
+    if (!payload || !Array.isArray(payload.products)) {
+      return respond(res, 400, { error: "Invalid product data." });
+    }
+
+    const current = await githubRequest("GET");
+    const content = Buffer.from(JSON.stringify({ products: payload.products }, null, 2) + "\n").toString("base64");
+    const updated = await githubRequest("PUT", {
+      message: "Update Cake House product catalogue",
+      content,
+      sha: current.sha,
+      branch: BRANCH
+    });
+    return respond(res, 200, { success: true, commit: updated.commit.sha });
+  } catch (error) {
+    return respond(res, 502, { error: "Could not save the product database.", detail: error.message });
+  }
+};
