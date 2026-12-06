@@ -1,6 +1,6 @@
 # The Cake House by Murshida
 
-A premium, mobile-first cake catalogue with WhatsApp ordering and a JSON-backed admin panel.
+A premium, mobile-first cake website with a product catalogue, WhatsApp ordering, a custom cake request form and a JSON-backed admin panel.
 
 ## Stack
 - Static HTML, CSS and vanilla JavaScript
@@ -14,7 +14,7 @@ A premium, mobile-first cake catalogue with WhatsApp ordering and a JSON-backed 
    - `ADMIN_KEY`: a long, private admin password/key.
    - `WHATSAPP_NUMBER`: business WhatsApp number in international format, digits only (for example, country code + number; do not include + or spaces).
 3. Deploy. The site is served from the repository root.
-4. Open `/admin.html`, enter the `ADMIN_KEY`, and manage products.
+4. Open `/admin.html`, enter the `ADMIN_KEY`, and manage products.\n5. Customers can browse `/menu.html` or submit a custom cake request at `/custom-order.html`. Custom requests open WhatsApp with the submitted details; Murshida confirms availability and pricing directly.
 
 The admin API commits product changes to `data/products.json`, so updates are shared with all visitors after the site redeploys. Never put the GitHub token in frontend code.
 
