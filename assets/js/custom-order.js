@@ -1,0 +1,1 @@
+// Custom cake form enhancement is handled by site-enhancements.js.
