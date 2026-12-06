@@ -59,3 +59,23 @@
 .form-success{display:none;background:#f4e9eb;color:#6f4652;padding:13px;font-size:11px;margin-top:14px;line-height:1.7}
 .custom-love-note{text-align:center;color:#b77b8b;font:italic 16px var(--serif);margin-top:30px}
 @media(max-width:760px){.custom-invite{grid-template-columns:1fr;padding:65px 7%;gap:30px}.custom-invite-art{height:310px;width:88%;margin:auto}.custom-invite-copy{text-align:center}.custom-invite-copy p{margin-left:auto;margin-right:auto}.custom-invite-copy .button{margin:auto}.custom-form{grid-template-columns:1fr}.form-field.full,.form-submit{grid-column:auto}.custom-page{padding:52px 5% 75px}.custom-form-shell{padding:23px 18px}.menu-custom-note{padding:20px 17px}.hero h1{font-size:clamp(55px,13vw,76px)}}
+
+
+/* Premium hero photography treatment */
+.hero{min-height:720px;padding-top:82px;padding-bottom:78px;gap:5%;grid-template-columns:.94fr 1.06fr}
+.hero-visual{height:550px;isolation:isolate}
+.hero-image-wrap{width:89%;height:100%;position:relative;border-radius:47% 47% 3px 3px;background:#f0dadd;box-shadow:0 30px 75px #6d3d4822}
+.hero-image-wrap::before{content:"";position:absolute;inset:13px;border:1px solid #fff9f4a8;border-radius:inherit;z-index:1;pointer-events:none}
+.hero-image-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2b141000 55%,#2b141018 100%);pointer-events:none}
+.hero-image-wrap img{display:block;transform:scale(1.035);transition:transform 1.2s cubic-bezier(.2,.7,.2,1);object-position:center 48%}
+.hero-visual:hover .hero-image-wrap img{transform:scale(1.075)}
+.hero-stamp{right:-2%;top:8%;width:94px;height:94px;background:#fffaf2e8;box-shadow:0 8px 30px #57343a10}
+.floating-note{bottom:42px;left:-1%;padding:17px 22px;box-shadow:0 20px 50px #57343a18}
+@media(max-width:760px){
+ .hero{min-height:0;padding-top:55px;padding-bottom:75px;gap:29px}
+ .hero-visual{height:430px;width:100%}
+ .hero-image-wrap{width:89%}
+ .hero-stamp{right:0;top:5%;width:78px;height:78px;font-size:8px}
+ .floating-note{bottom:35px;left:0}
+}
+@media(max-width:390px){.hero-visual{height:370px}}
