@@ -8,8 +8,8 @@ function respond(res, status, data) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+  if (req.method !== "GET" && req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
     return respond(res, 405, { error: "Method not allowed" });
   }
 
