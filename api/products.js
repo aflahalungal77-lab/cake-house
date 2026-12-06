@@ -4,6 +4,12 @@ const REPO = "aflahalungal77-lab/cake-house";
 const FILE_PATH = "data/products.json";
 const BRANCH = "main";
 
+// Reuse catalogue data and its GitHub blob SHA on warm serverless instances.
+let cachedProducts = null;
+let cachedSha = null;
+let cacheUntil = 0;
+const CACHE_TTL_MS = 30 * 1000;
+
 function respond(res, status, data) {
   res.status(status);
   res.setHeader("Content-Type", "application/json");
@@ -38,9 +44,13 @@ async function githubRequest(method, body) {
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
     try {
+      if (cachedProducts && Date.now() < cacheUntil) return respond(res, 200, cachedProducts);
       const file = await githubRequest("GET");
       const raw = Buffer.from(file.content.replace(/\\n/g, ""), "base64").toString("utf8");
-      return respond(res, 200, JSON.parse(raw));
+      cachedProducts = JSON.parse(raw);
+      cachedSha = file.sha;
+      cacheUntil = Date.now() + CACHE_TTL_MS;
+      return respond(res, 200, cachedProducts);
     } catch (error) {
       return respond(res, 502, { error: "Could not load the cake menu. Check GITHUB_TOKEN and data/products.json.", detail: error.message });
     }
@@ -65,7 +75,7 @@ module.exports = async function handler(req, res) {
       return respond(res, 400, { error: "Invalid product data." });
     }
 
-    const current = await githubRequest("GET");
+    const current = cachedSha ? { sha: cachedSha } : await githubRequest("GET");
     const content = Buffer.from(JSON.stringify({ products: payload.products }, null, 2) + "\n").toString("base64");
     const updated = await githubRequest("PUT", {
       message: "Update Cake House product catalogue",
@@ -73,6 +83,9 @@ module.exports = async function handler(req, res) {
       sha: current.sha,
       branch: BRANCH
     });
+    cachedProducts = { products: payload.products };
+    cachedSha = updated.content && updated.content.sha ? updated.content.sha : null;
+    cacheUntil = Date.now() + CACHE_TTL_MS;
     return respond(res, 200, { success: true, commit: updated.commit.sha });
   } catch (error) {
     return respond(res, 502, { error: "Could not save the product database.", detail: error.message });
